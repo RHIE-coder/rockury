@@ -37,6 +37,21 @@ export function quoteTable(dialect: SqlDialect, t: TableRef): string {
 const ph = (dialect: SqlDialect, i: number): string => (dialect === 'postgresql' ? `$${i}` : '?')
 const safeInt = (n: number): number => Math.max(0, Math.floor(Number.isFinite(n) ? n : 0))
 
+/**
+ * LIKE 의 값 — `%` 가 하나도 없으면 **양쪽을 감싼다**(= 포함 검색).
+ *
+ * 왜: 화면 라벨이 "LIKE 비슷하다"라 사용자는 부분일치를 기대하는데, 값을 날것으로 넘기면
+ * `LIKE 'pokemon/sets'` 가 되어 `=` 와 똑같아진다 — 값이 통째로 같은 행만 나오니 보통은
+ * 0 행이다(2026-09-21 제보). `%` 를 직접 넣은 값은 패턴을 의도한 것이므로 손대지 않는다:
+ * `pokemon/%`(앞 일치)·`%.jpg`(뒤 일치)를 못 쓰게 되면 안 된다.
+ *
+ * `_` 는 "직접 쓴 패턴"의 기준으로 삼지 않는다 — 실제 값(`adv1_ja`)에 너무 흔해서, 그걸
+ * 패턴으로 치면 이 감싸기가 거의 안 걸린다. 대신 감싼 값 안의 `_` 는 한 글자 와일드카드로
+ * 남는다(`adv1_ja` 가 `adv1Xja` 도 집는다) — 포함 검색에서 더 찾는 쪽은 해롭지 않고,
+ * 막으려면 방언마다 다른 `ESCAPE` 절이 필요해 값이 안 맞는다.
+ */
+const likeValue = (v: unknown): unknown => (typeof v === 'string' && !v.includes('%') ? `%${v}%` : v)
+
 // 필터의 모양은 저장 필터(메인 저장소)와 함께 쓰므로 `@shared/db/savedFilter` 가 정본이다.
 // 여기서 다시 내보내는 건 이 모듈로 들어오던 기존 import 를 그대로 두기 위해서다.
 export { FILTER_OPS, NO_VALUE_OPS } from '@shared/db/savedFilter'
@@ -63,7 +78,7 @@ function whereClause(dialect: SqlDialect, filters: readonly Filter[] | undefined
     .map((f) => {
       if (f.op === 'IS NULL') return `${q(f.column)} IS NULL`
       if (f.op === 'IS NOT NULL') return `${q(f.column)} IS NOT NULL`
-      params.push(f.value)
+      params.push(f.op === 'LIKE' ? likeValue(f.value) : f.value)
       return `${q(f.column)} ${f.op} ${ph(dialect, i++)}`
     })
   return { sql: clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '', params }

@@ -95,6 +95,40 @@ describe('buildSelect', () => {
     expect(s.sql).toBe('SELECT * FROM "users" WHERE "email" LIKE $1 AND "age" > $2 AND "deleted_at" IS NULL LIMIT 50 OFFSET 0')
     expect(s.params).toEqual(['%a%', '18'])
   })
+  // 회귀(2026-09-21 제보) — `image_s3key LIKE pokemon/sets` 가 0 행이었다: 값을 날것으로
+  // 넘기면 LIKE 가 `=` 와 똑같아진다. `%` 가 없는 값은 포함 검색으로 감싼다.
+  it('LIKE 값에 `%` 가 없으면 양쪽을 감싼다 — 포함 검색', () => {
+    const s = buildSelect('mysql', { name: 'sets' }, {
+      limit: 50,
+      offset: 0,
+      filters: [{ column: 'image_s3key', op: 'LIKE', value: 'pokemon/sets' }]
+    })
+    expect(s.sql).toBe('SELECT * FROM `sets` WHERE `image_s3key` LIKE ? LIMIT 50 OFFSET 0')
+    expect(s.params).toEqual(['%pokemon/sets%'])
+  })
+
+  it('`%` 를 직접 쓴 값은 그대로 둔다 — 앞/뒤 일치 패턴을 뺏지 않는다', () => {
+    const one = (value: string): unknown[] =>
+      buildSelect('mysql', { name: 't' }, {
+        limit: 1,
+        offset: 0,
+        filters: [{ column: 'a', op: 'LIKE', value }]
+      }).params
+
+    expect(one('pokemon/%')).toEqual(['pokemon/%'])
+    expect(one('%.jpg')).toEqual(['%.jpg'])
+    expect(one('%a%')).toEqual(['%a%'])
+  })
+
+  it('감싸기는 LIKE 에만 — 다른 연산자 값은 손대지 않는다', () => {
+    const s = buildSelect('mysql', { name: 't' }, {
+      limit: 1,
+      offset: 0,
+      filters: [{ column: 'a', op: '=', value: 'pokemon/sets' }]
+    })
+    expect(s.params).toEqual(['pokemon/sets'])
+  })
+
   it('빈 값 필터는 무시(IS NULL 제외)', () => {
     const s = buildSelect('mysql', { name: 't' }, { limit: 50, offset: 0, filters: [{ column: 'a', op: '=', value: '' }] })
     expect(s.sql).toBe('SELECT * FROM `t` LIMIT 50 OFFSET 0')
