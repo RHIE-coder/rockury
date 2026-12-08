@@ -1,4 +1,4 @@
-// surface-verify — 순수 검사 로직 (steward surface-verify 계약의 판정부).
+// surface-verify — 순수 검사 로직 (화면 검증의 판정부).
 //   입력은 "정규화 모델"(CaptureResult[]) 뿐 — Electron/DOM 어휘가 여기 섞이면 안 된다.
 //   추출(어떻게 색·경계를 얻나)은 어댑터(verify.mjs)의 몫, 판정(대비/겹침/잘림/넘침/에러)은 여기.
 //   대비 수학은 WCAG 2.2 SC 1.4.3 (sRGB 상대휘도). 이 파일은 zero-dep ESM (node/vitest 공용).

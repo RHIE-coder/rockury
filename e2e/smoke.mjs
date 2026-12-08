@@ -73,7 +73,7 @@ if (SCOPE.mode === 'blocked') {
 
 requireBuild()
 
-const CHECKPOINT = path.join(APP, '.harness/steward/artifacts/e2e-checkpoint.json')
+const CHECKPOINT = path.join(APP, 'e2e/.out/e2e-checkpoint.json')
 const cp = createCheckpoint(CHECKPOINT, { argv, noDb: NO_DB, only: ONLY ?? null })
 
 // test-db 사전 점검 — 깊은 곳에서 15초 타임아웃으로 죽는 대신 지금 알려준다.

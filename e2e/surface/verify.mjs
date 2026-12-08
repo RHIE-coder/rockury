@@ -1,7 +1,6 @@
 // surface-verify 어댑터 (Electron 표면). 빌드된 앱을 _electron 으로 띄워 화면을
-//   "정규화 모델"(CaptureResult)로 추출하고 .harness/steward/artifacts/<feature>/surface-verify.json 에
+//   "정규화 모델"(CaptureResult)로 추출하고 e2e/.out/surface/<브랜치>/surface-verify.json 에
 //   남긴다. 판정(대비/겹침/잘림/넘침/에러)은 순수 로직(checks.mjs)이 한다 — 여기선 추출·증거만.
-//   커밋 훅(surface-gate.mjs)이 이 기록 + 판정기(surface-checks.mjs)를 재실행해 통과를 강제한다.
 //
 //   ⭐ 전 화면 자동 순회: 셸의 data-nav-service / data-nav-module / data-nav-view 훅을 읽어
 //   모든 서비스×모듈×뷰 leaf 를 방문·캡처한다. 새 화면은 nav 에 등록만 되면 자동으로
@@ -48,20 +47,15 @@ const MIN_LEAVES = 5
  */
 const WINDOW = { w: 1440, h: 900 }
 
-// feature 폴더 — steward 규칙과 동일(config feature: → git 브랜치 → default).
+// 결과 폴더 이름 — git 브랜치(없으면 default). 브랜치마다 따로 남겨 다른 작업의 증거를 덮지 않는다.
 function featureName() {
-  const cfg = path.join(APP, '.harness/steward/config.yaml')
-  if (fs.existsSync(cfg)) {
-    const m = fs.readFileSync(cfg, 'utf8').match(/^feature:\s*([^#\n]+)/m)
-    if (m) return m[1].trim().replace(/^["']|["']$/g, '')
-  }
   try {
     const b = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: APP, encoding: 'utf8' }).trim()
     if (b && b !== 'HEAD') return b.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   } catch {}
   return 'default'
 }
-const ARTIFACTS = path.join(APP, '.harness/steward/artifacts', featureName())
+const ARTIFACTS = path.join(APP, 'e2e/.out/surface', featureName())
 fs.mkdirSync(ARTIFACTS, { recursive: true })
 
 // 기준선 — 수용된 기존 findings(커밋되는 정본). 있으면 그 findings 는 차단에서 제외(관찰),

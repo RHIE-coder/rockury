@@ -34,7 +34,7 @@ suites/NN-*.mjs       실제 체크. export const meta = { name, needsDb, desc }
 - **등록 목록이 없다** — 러너가 `suites/` 폴더를 읽어 파일 이름 순으로 돌린다. 파일을 놓으면 자동 포함.
 - 실행 순서 = **상태 의존 순서**(앞 스위트가 만든 설계·연결을 뒤가 쓴다) → 파일 이름의 번호를 임의로 바꾸지 말 것.
 - `needsDb: true` 스위트는 test-db 필요. `--no-db` 로 건너뛰면 **"미검증"으로 표시**된다(조용한 통과 없음).
-- 체크포인트: `.harness/steward/artifacts/e2e-checkpoint.json` — 체크 하나마다 flush 하므로
+- 체크포인트: `e2e/.out/e2e-checkpoint.json` — 체크 하나마다 flush 하므로
   중간에 죽어도 어디까지 돌았고 무엇이 미실행인지 남는다.
 
 ## ⚠ 이 앱을 구동할 때의 함정 (실측)

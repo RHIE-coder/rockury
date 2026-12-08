@@ -135,5 +135,4 @@ git 이 안 보는 자리라 브랜치·병합 어느 경로로도 워크트리�
 
 `claude --worktree <이름>` 이나 서브에이전트 `isolation: worktree` 는 **저장소 안**
 `.claude/worktrees/` 에 임시 워크트리를 만든다(위의 상설 5개와 별개). 추적 안 되는 파일은 안
-따라가므로 **`.worktreeinclude`** 에 적어 둔다 — 지금은 `.harness-main`(steward 활성 스위치)이
-들어 있다. 빠지면 하네스가 **꺼진 채로** 작업하게 되고 그 사실이 조용히 지나간다.
+따라가므로 필요한 것은 **`.worktreeinclude`** 에 적는다 — 지금은 비어 있다.

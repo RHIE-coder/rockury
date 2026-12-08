@@ -133,10 +133,9 @@ function showStatus() {
     const mark = p.worktreeExists ? `${C.g}●${C.x}` : `${C.dim}○${C.x}`
     const size = p.worktreeExists ? dirSizeMb(p.dir) : null
     const deps = p.worktreeExists && fs.existsSync(path.join(p.dir, 'node_modules'))
-    const harness = p.worktreeExists && fs.existsSync(path.join(p.dir, '.harness-main'))
     const fb = p.worktreeExists && feedbackLinkVerdict(feedbackSlot(p.dir)).kind === 'linked'
     const extra = p.worktreeExists
-      ? `  ${C.dim}${size ? size + 'MB' : ''} ${deps ? '· 의존성 ✔' : '· 의존성 없음(npm install 필요)'}${harness ? ' · steward ✔' : ' · steward 꺼짐'}${fb ? ' · 피드백 ✔' : ' · 피드백 끊김'}${C.x}`
+      ? `  ${C.dim}${size ? size + 'MB' : ''} ${deps ? '· 의존성 ✔' : '· 의존성 없음(npm install 필요)'}${fb ? ' · 피드백 ✔' : ' · 피드백 끊김'}${C.x}`
       : ''
     say(`  ${mark} ${p.label.padEnd(6)} ${p.branch.padEnd(12)} ${p.dir}${extra}`)
   }
@@ -183,10 +182,6 @@ function setup() {
       say(`${C.r}  ✗ 워크트리 생성 실패 — 건너뜁니다${C.x}`)
       continue
     }
-
-    // 2) steward 하네스 켜기 — `.harness-main` 은 gitignore 대상이라 워크트리에 안 따라온다.
-    fs.writeFileSync(path.join(p.dir, '.harness-main'), 'steward\n')
-    say(`  ${C.g}✔${C.x} .harness-main (steward 활성)`)
 
     // 3) 화면 피드백 — main 폴더 하나로 잇는다(사본 아님). 역시 gitignore 대상이라 안 따라온다.
     const fb = linkFeedback(p.dir)
